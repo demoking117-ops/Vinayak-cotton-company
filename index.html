@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cotton Market | कपास मंडी</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+ <div class="logo"><img id="logoN" alt="Vinayak Cotton Company"> <span data-t="title"></span></div>
+ <div class="r"><a href="#prices" data-t="navP"></a><a href="#ask" data-t="navA"></a><button class="alt" id="lang"></button><button class="alt" id="theme" aria-label="theme">◐</button><button id="adminBtn"></button></div>
+</nav>
+
+<section class="hero">
+ <div class="puff" style="width:70px;height:70px;left:6%;top:30px"></div>
+ <div class="puff" style="width:46px;height:46px;left:16%;top:150px;animation-delay:-2s"></div>
+ <div class="puff" style="width:84px;height:84px;right:8%;top:40px;animation-delay:-4s"></div>
+ <div class="puff" style="width:52px;height:52px;right:20%;top:170px;animation-delay:-1s"></div>
+ <img id="logoH" class="hlogo" alt="Vinayak Cotton Company"><h1 data-t="heroH"></h1><p data-t="heroP"></p>
+ <div class="sbox"><input id="q" list="stl" autocomplete="off"><datalist id="stl"></datalist></div>
+ <div class="chips" id="chips"></div>
+</section>
+
+<section class="sec hide" id="loginSec"><div class="panel">
+ <label data-t="pw"></label><div class="grid"><input id="pw" type="password"><button id="doLogin" data-t="login"></button></div>
+</div></section>
+
+<section class="sec hide" id="adminSec"><div class="panel">
+ <h2 data-t="adminPanel"></h2>
+ <div class="tabs" id="tabs"></div>
+ <div data-tab="dash">
+  <div class="grid" id="dstats"></div>
+  <h3 data-t="chart"></h3><div id="bars"></div>
+ </div>
+ <div data-tab="post">
+  <div class="grid">
+   <div><label data-t="state"></label><input id="aState" list="stl2"><datalist id="stl2"></datalist></div>
+   <div><label data-t="price"></label><input id="aPrice" type="number" min="0"></div>
+   <div><label data-t="unit"></label><input id="aUnit" value="₹/20kg"></div>
+  </div>
+  <label data-t="note"></label><textarea id="aNote" rows="2"></textarea><input type="hidden" id="aId">
+  <p><button id="save" data-t="post"></button> <button class="alt" id="clear" data-t="clear"></button></p>
+ </div>
+ <div data-tab="q"><div id="qList"></div></div>
+ <div data-tab="pw"><div class="grid"><input id="np" type="password"><button id="chg" data-t="chgPw"></button></div></div>
+ <p><button class="alt" id="logout" data-t="logout"></button></p>
+</div></section>
+
+<section class="sec" id="prices">
+ <h2 data-t="navP"></h2>
+ <div class="grid" style="margin-bottom:14px">
+  <div><label data-t="min"></label><input id="fMin" type="number" min="0"></div>
+  <div><label data-t="max"></label><input id="fMax" type="number" min="0"></div>
+  <div><label data-t="sort"></label><select id="fSort"><option value="new" data-t="sNew"></option><option value="lo" data-t="sLo"></option><option value="hi" data-t="sHi"></option></select></div>
+ </div>
+ <div class="grid" id="stats" style="margin-bottom:14px"></div>
+ <div class="mut" id="status"></div><div id="list"></div>
+</section>
+
+<section class="sec" id="ask" data-v>
+ <div class="panel"><h2 data-t="ask"></h2>
+  <div class="grid"><div><label data-t="name"></label><input id="qName"></div><div><label data-t="phone"></label><input id="qPhone" type="tel"></div></div>
+  <label data-t="qMsg"></label><textarea id="qText" rows="3"></textarea>
+  <p><button id="sendQ" data-t="send"></button></p></div>
+</section>
+<footer>🌾 <span data-t="title"></span> · <span data-t="foot"></span></footer>
+<div class="toast" id="toast"></div>
+
+<script src="shim.js"></script>
+<script>
+const T={
+en:{title:"Cotton Market",navP:"Prices",navA:"Ask us",heroH:"Today's Cotton Prices",heroP:"Search your state and see the latest cotton rate, straight from the market.",ph:"Search state, e.g. Gujarat",adminLogin:"Admin",admin:"Admin ✓",pw:"Admin password",login:"Login",logout:"Logout",adminPanel:"Admin Panel",state:"State",price:"Price",unit:"Unit",note:"Message about cotton",post:"Post / Update",clear:"Clear",chgPw:"Change password",min:"Min price",max:"Max price",loading:"Loading…",empty:"No prices found.",edit:"Edit",del:"Delete",wrong:"Wrong password",short:"Password must be at least 8 characters",pwDone:"Password changed",saved:"Saved",need:"Enter state and price",noDb:"Sign in to claude.ai to see live prices.",updated:"Updated",conf:"Tap Delete again to confirm",sort:"Sort",sNew:"Newest",sLo:"Price: low to high",sHi:"Price: high to low",ask:"Ask the admin",name:"Your name",phone:"Phone",qMsg:"Your question",send:"Send",sent:"Question sent",needQ:"Write your question",noQ:"No queries yet.",count:"Prices",high:"Highest",low:"Lowest",avg:"Average",chart:"Price by state",qCount:"Queries",last:"Last update",foot:"Made for farmers & traders Made By Mehul sahu",tabs:{dash:"Dashboard",post:"Post price",q:"Queries",pw:"Password"}},
+hi:{title:"कपास मंडी",navP:"भाव",navA:"पूछें",heroH:"आज के कपास भाव",heroP:"अपना राज्य खोजें और मंडी का ताज़ा भाव देखें।",ph:"राज्य खोजें, जैसे गुजरात",adminLogin:"एडमिन",admin:"एडमिन ✓",pw:"एडमिन पासवर्ड",login:"लॉगिन",logout:"लॉगआउट",adminPanel:"एडमिन पैनल",state:"राज्य",price:"भाव",unit:"इकाई",note:"कपास के बारे में संदेश",post:"पोस्ट / अपडेट",clear:"साफ़ करें",chgPw:"पासवर्ड बदलें",min:"न्यूनतम भाव",max:"अधिकतम भाव",loading:"लोड हो रहा है…",empty:"कोई भाव नहीं मिला।",edit:"बदलें",del:"हटाएं",wrong:"गलत पासवर्ड",short:"पासवर्ड कम से कम 8 अक्षर का हो",pwDone:"पासवर्ड बदल गया",saved:"सेव हो गया",need:"राज्य और भाव लिखें",noDb:"लाइव भाव देखने के लिए claude.ai में साइन इन करें।",updated:"अपडेट",conf:"पक्का करने के लिए फिर से हटाएं दबाएं",sort:"क्रम",sNew:"नया पहले",sLo:"भाव: कम से ज़्यादा",sHi:"भाव: ज़्यादा से कम",ask:"एडमिन से पूछें",name:"आपका नाम",phone:"फ़ोन",qMsg:"आपका सवाल",send:"भेजें",sent:"सवाल भेज दिया",needQ:"अपना सवाल लिखें",noQ:"अभी कोई सवाल नहीं।",count:"भाव",high:"सबसे ज़्यादा",low:"सबसे कम",avg:"औसत",chart:"राज्य के अनुसार भाव",qCount:"सवाल",last:"आख़िरी अपडेट",foot:"किसानों और व्यापारियों के लिए",tabs:{dash:"डैशबोर्ड",post:"भाव डालें",q:"सवाल",pw:"पासवर्ड"}}};
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const STATES=["Gujarat","Maharashtra","Telangana","Andhra Pradesh","Karnataka","Madhya Pradesh","Rajasthan","Punjab","Haryana","Tamil Nadu","Odisha"];
+let lang="hi",rows=[],qs=[],db=null,isAdmin=false,pwHash=null,loaded=false,tab="dash",pend=null;
+try{lang=localStorage.getItem("lang")||"hi"}catch(e){}
+const t=k=>T[lang][k]??k,DEF="cotton@123";
+const fmt=n=>Number(n).toLocaleString("en-IN");
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let tt;function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
+const err=e=>toast((e&&e.message)||String(e));
+function countUp(e,n){const s=performance.now();(function f(now){const p=Math.min(1,(now-s)/900);e.textContent=fmt(Math.round(n*p));if(p<1)requestAnimationFrame(f)})(s)}
+function statCard(k,v,i,num){const d=el("div","stat");d.style.animationDelay=i*70+"ms";const b=el("b","",num?"0":v);d.append(el("span","mut",k),b);if(num)countUp(b,v);return d}
+
+function setTabs(){
+ const bar=$("tabs");bar.innerHTML="";
+ for(const k of ["dash","post","q","pw"]){const b=el("button",k===tab?"on":"",t("tabs")[k]+(k==="q"&&qs.length?" ("+qs.length+")":""));b.onclick=()=>{tab=k;setTabs()};bar.appendChild(b)}
+ document.querySelectorAll("[data-tab]").forEach(d=>d.classList.toggle("hide",d.dataset.tab!==tab));
+ renderQ();dash();
+}
+function dash(){
+ if(!isAdmin||tab!=="dash")return;
+ const g=$("dstats");g.innerHTML="";const bars=$("bars");bars.innerHTML="";
+ if(!rows.length){bars.textContent=t("empty");return}
+ const hi=rows.reduce((a,b)=>b.price>a.price?b:a),lo=rows.reduce((a,b)=>b.price<a.price?b:a),last=Math.max(...rows.map(r=>r.ts||0));
+ g.append(statCard(t("count"),rows.length,0,1),statCard(t("high")+" · "+hi.state,hi.price,1,1),statCard(t("low")+" · "+lo.state,lo.price,2,1),statCard(t("avg"),Math.round(rows.reduce((a,b)=>a+b.price,0)/rows.length),3,1),statCard(t("qCount"),qs.length,4,1),statCard(t("last"),new Date(last).toLocaleDateString(lang==="hi"?"hi-IN":"en-IN"),5));
+ const mx=hi.price||1;
+ [...rows].sort((a,b)=>b.price-a.price).forEach(r=>{const d=el("div","bar"),i=el("i");d.append(el("span","",r.state),(()=>{const w=el("span");w.style.flex="1";w.appendChild(i);return w})(),el("b","",fmt(r.price)));bars.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=Math.max(3,r.price/mx*100)+"%"))});
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ $("q").placeholder=t("ph");
+ $("lang").textContent=lang==="en"?"हिन्दी":"English";
+ $("adminBtn").textContent=isAdmin?t("admin"):t("adminLogin");
+ $("ask").classList.toggle("hide",isAdmin);
+ setTabs();render();
+}
+function lists(){
+ const sts=[...new Set([...STATES,...rows.map(r=>r.state)])].sort();
+ for(const id of ["stl","stl2"]){const d=$(id);d.innerHTML="";sts.forEach(s=>{const o=el("option");o.value=s;d.appendChild(o)})}
+ const c=$("chips");c.innerHTML="";
+ [...new Set(rows.map(r=>r.state))].sort().forEach(s=>{const x=el("span","chip",s);x.onclick=()=>{$("q").value=s;render();$("prices").scrollIntoView()};c.appendChild(x)});
+}
+function render(){
+ const q=$("q").value.trim().toLowerCase(),mn=parseFloat($("fMin").value),mx=parseFloat($("fMax").value),so=$("fSort").value;
+ const out=rows.filter(r=>(!q||r.state.toLowerCase().includes(q))&&(isNaN(mn)||r.price>=mn)&&(isNaN(mx)||r.price<=mx));
+ out.sort((a,b)=>so==="lo"?a.price-b.price:so==="hi"?b.price-a.price:(b.ts||0)-(a.ts||0));
+ const st=$("stats");st.innerHTML="";
+ if(out.length){const hi=out.reduce((a,b)=>b.price>a.price?b:a),lo=out.reduce((a,b)=>b.price<a.price?b:a);
+  st.append(statCard(t("count"),out.length,0,1),statCard(t("high")+" · "+hi.state,hi.price,1,1),statCard(t("low")+" · "+lo.state,lo.price,2,1),statCard(t("avg"),Math.round(out.reduce((a,b)=>a+b.price,0)/out.length),3,1))}
+ $("status").textContent=!db?t("noDb"):!loaded?t("loading"):out.length?"":t("empty");
+ const L=$("list");L.innerHTML="";
+ out.forEach((r,i)=>{
+  const d=el("div","item"),a=el("div");d.style.animationDelay=Math.min(i,10)*60+"ms";
+  const h=el("b","",r.state);h.style.fontSize="1.15rem";
+  a.append(h,el("div","",r.note||""),el("div","mut",t("updated")+": "+new Date(r.ts||0).toLocaleDateString(lang==="hi"?"hi-IN":"en-IN")));
+  const p=el("div");p.style.textAlign="right";p.append(el("div","price","₹"+fmt(r.price)),el("div","mut",r.unit||""));
+  if(isAdmin){
+   const e=el("button","alt",t("edit"));
+   e.onclick=()=>{tab="post";setTabs();$("aId").value=r.id;$("aState").value=r.state;$("aPrice").value=r.price;$("aUnit").value=r.unit||"";$("aNote").value=r.note||"";$("adminSec").scrollIntoView()};
+   const x=el("button","red",t("del"));
+   x.onclick=async()=>{if(pend!==r.id){pend=r.id;toast(t("conf"));return}pend=null;try{await db.collection("prices").doc(r.id).delete();toast("✓")}catch(er){err(er)}};
+   const bw=el("div");bw.style.marginTop="8px";bw.append(e," ",x);p.appendChild(bw);
+  }
+  d.append(a,p);L.appendChild(d);
+ });
+}
+function renderQ(){
+ const L=$("qList");L.innerHTML="";
+ if(!qs.length){L.appendChild(el("div","mut",t("noQ")));return}
+ qs.forEach(q=>{const d=el("div","item"),a=el("div");
+  a.append(el("b","",q.name||"—"),el("div","mut",q.phone||""),el("div","",q.text),el("div","mut",new Date(q.ts||0).toLocaleString()));
+  const x=el("button","red",t("del"));x.onclick=async()=>{try{await db.collection("queries").doc(q.id).delete()}catch(e){err(e)}};
+  d.append(a,x);L.appendChild(d)});
+}
+
+$("lang").onclick=()=>{lang=lang==="en"?"hi":"en";try{localStorage.setItem("lang",lang)}catch(e){}applyLang()};
+$("adminBtn").onclick=()=>{if(!isAdmin)$("loginSec").classList.toggle("hide");else $("adminSec").classList.toggle("hide")};
+$("adminBtn").onclick=()=>{location.href=sessionStorage.getItem("tk")?"admin.html":"login.html"};
+$("doLogin").onclick=async()=>{
+ const h=await sha($("pw").value);
+ if(h===(pwHash||await sha(DEF))){isAdmin=true;$("loginSec").classList.add("hide");$("adminSec").classList.remove("hide");$("pw").value="";applyLang();$("adminSec").scrollIntoView()}else toast(t("wrong"));
+};
+$("logout").onclick=()=>{isAdmin=false;$("adminSec").classList.add("hide");applyLang()};
+const clr=()=>["aId","aState","aPrice","aNote"].forEach(i=>$(i).value="");
+$("clear").onclick=clr;
+$("save").onclick=async()=>{
+ const state=$("aState").value.trim(),price=parseFloat($("aPrice").value);
+ if(!state||isNaN(price))return toast(t("need"));
+ try{await db.collection("prices").doc($("aId").value||"p"+Date.now()).set({country:"India",state,price,unit:$("aUnit").value.trim(),note:$("aNote").value.trim(),ts:Date.now()});clr();toast(t("saved"))}catch(e){err(e)}
+};
+$("chg").onclick=async()=>{
+ const n=$("np").value;if(n.length<8)return toast(t("short"));
+ try{const h=await sha(n);await db.collection("config").doc("admin").set({hash:h});pwHash=h;$("np").value="";toast(t("pwDone"))}catch(e){err(e)}
+};
+$("sendQ").onclick=async()=>{
+ const text=$("qText").value.trim();if(!text)return toast(t("needQ"));
+ try{const u=await claude.use("user");const uid=u?await u.id():"anon"+Date.now();await db.collection("queries").doc(uid).set({name:$("qName").value.trim(),phone:$("qPhone").value.trim(),text,ts:Date.now()});$("qText").value="";toast(t("sent"))}catch(e){err(e)}
+};
+["fSort"].forEach(i=>$(i).onchange=render);
+["q","fMin","fMax"].forEach(i=>$(i).oninput=render);
+
+const LOGO="logo.jpg";$("logoN").src=LOGO;$("logoH").src=LOGO;
+let th="";try{th=localStorage.getItem("theme")||""}catch(e){}
+function setTh(v){th=v;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;try{localStorage.setItem("theme",v)}catch(e){}}
+setTh(th);$("theme").onclick=()=>setTh(th==="bw"?"":"bw");
+applyLang();
+(async()=>{
+ try{
+  db=await claude.use("db");if(!db){render();return}
+  db.collection("prices").onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;lists();render();dash()},e=>{loaded=true;err(e)});
+  db.collection("config").doc("admin").onSnapshot(s=>{if(s.exists)pwHash=s.data().hash});
+  db.collection("queries").onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));if(isAdmin)setTabs()},()=>{});
+ }catch(e){render()}
+})();
+</script>
+<script>
+$("doLogin").onclick=async()=>{try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("pw").value})});if(!r.ok)return toast(t("wrong"));const j=await r.json();sessionStorage.setItem("tk",j.token);isAdmin=true;$("loginSec").classList.add("hide");$("adminSec").classList.remove("hide");$("pw").value="";applyLang();$("adminSec").scrollIntoView()}catch(e){err(e)}};
+$("chg").onclick=async()=>{const n=$("np").value;if(n.length<8)return toast(t("short"));try{const r=await fetch("/api/password",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.getItem("tk")},body:JSON.stringify({password:n})});if(!r.ok)throw new Error("Error");$("np").value="";toast(t("pwDone"))}catch(e){err(e)}};
+$("logout").onclick=()=>{sessionStorage.removeItem("tk");isAdmin=false;$("adminSec").classList.add("hide");applyLang()};
+</script>
+</body>
+</html>

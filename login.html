@@ -1,9 +1,0 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Admin Login</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><div class="logo"><img alt=""> <span data-t="title"></span></div><div class="r"><a href="index.html" data-t="site"></a><button class="alt" id="lang"></button></div></nav>
-<section class="sec" style="max-width:460px"><div class="panel"><h2 data-t="login"></h2>
-<label data-t="pw"></label><input id="pw" type="password" autofocus><p><button id="go" data-t="loginBtn"></button></p></div></section>
-<div class="toast" id="toast"></div><script src="common.js"></script><script>
-initPage();
-const go=async()=>{try{const r=await api("POST","/api/login",{password:$("pw").value});sessionStorage.setItem("tk",r.token);location.href="admin.html"}catch(e){toast(t("wrong"))}};
-$("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()};
-</script></body></html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><div class="logo"><img alt=""> <span data-t="title"></span></div><div class="r"><a href="index.html" data-t="site"></a><a href="password.html" data-t="chgPw"></a><button class="alt" id="lang"></button><button id="out" data-t="logout"></button></div></nav>
+<section class="sec"><h2 data-t="adminPanel"></h2><div class="panel">
+<div class="tabs" id="tabs"></div>
+<div data-tab="dash"><div class="grid" id="dstats"></div><h3 data-t="chart"></h3><div id="bars"></div></div>
+<div data-tab="post"><div class="grid">
+ <div><label data-t="state"></label><input id="aState" list="stl"><datalist id="stl"></datalist></div>
+ <div><label data-t="price"></label><input id="aPrice" type="number" min="0"></div>
+ <div><label data-t="unit"></label><input id="aUnit" value="₹/20kg"></div></div>
+ <label data-t="note"></label><textarea id="aNote" rows="2"></textarea><input type="hidden" id="aId">
+ <p><button id="save" data-t="post"></button> <button class="alt" id="clear" data-t="clear"></button></p></div>
+<div data-tab="prices"><div id="plist"></div></div>
+<div data-tab="q"><div id="qlist"></div></div>
+</div></section>
+<div class="toast" id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="sbapi.js"></script><script src="common.js"></script><script>
+guard();
+let rows=[],qs=[],tab="dash",pend=null;
+const STATES=["Gujarat","Maharashtra","Telangana","Andhra Pradesh","Karnataka","Madhya Pradesh","Rajasthan","Punjab","Haryana","Tamil Nadu","Odisha"];
+const dt=ts=>new Date(ts||0).toLocaleDateString(lang==="hi"?"hi-IN":"en-IN");
+async function load(){try{[rows,qs]=await Promise.all([api("GET","/api/prices"),api("GET","/api/queries")]);qs.sort((a,b)=>b.ts-a.ts);rows.sort((a,b)=>(b.ts||0)-(a.ts||0));draw()}catch(e){err(e)}}
+function stat(k,v,i,num){const d=el("div","stat");d.style.animationDelay=i*70+"ms";const b=el("b","",num?"0":v);d.append(el("span","mut",k),b);if(num){const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/900);b.textContent=fmt(Math.round(v*p));if(p<1)requestAnimationFrame(f)})(s)}return d}
+function draw(){
+ const bar=$("tabs");bar.innerHTML="";
+ for(const k of ["dash","post","prices","q"]){const b=el("button",k===tab?"on":"",t("tabs")[k]+(k==="q"&&qs.length?" ("+qs.length+")":""));b.onclick=()=>{tab=k;draw()};bar.appendChild(b)}
+ document.querySelectorAll("[data-tab]").forEach(d=>d.classList.toggle("hide",d.dataset.tab!==tab));
+ const dl=$("stl");dl.innerHTML="";[...new Set([...STATES,...rows.map(r=>r.state)])].sort().forEach(s=>{const o=el("option");o.value=s;dl.appendChild(o)});
+ const g=$("dstats"),bars=$("bars");g.innerHTML="";bars.innerHTML="";
+ if(!rows.length)bars.textContent=t("empty");else{
+  const hi=rows.reduce((a,b)=>b.price>a.price?b:a),lo=rows.reduce((a,b)=>b.price<a.price?b:a);
+  g.append(stat(t("count"),rows.length,0,1),stat(t("high")+" · "+hi.state,hi.price,1,1),stat(t("low")+" · "+lo.state,lo.price,2,1),stat(t("avg"),Math.round(rows.reduce((a,b)=>a+b.price,0)/rows.length),3,1),stat(t("qCount"),qs.length,4,1),stat(t("last"),dt(Math.max(...rows.map(r=>r.ts||0))),5));
+  [...rows].sort((a,b)=>b.price-a.price).forEach(r=>{const d=el("div","bar"),i=el("i"),w=el("span");w.style.flex="1";w.appendChild(i);d.append(el("span","",r.state),w,el("b","",fmt(r.price)));bars.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=Math.max(3,r.price/hi.price*100)+"%"))})}
+ const P=$("plist");P.innerHTML="";
+ if(!rows.length)P.textContent=t("empty");
+ rows.forEach(r=>{const d=el("div","item"),a=el("div"),p=el("div");
+  a.append(el("b","",r.state),el("div","",r.note||""),el("div","mut",dt(r.ts)));p.style.textAlign="right";p.append(el("div","price","₹"+fmt(r.price)),el("div","mut",r.unit||""));
+  const e=el("button","alt",t("edit")),x=el("button","red",t("del")),w=el("div");w.style.marginTop="8px";
+  e.onclick=()=>{tab="post";draw();$("aId").value=r.id;$("aState").value=r.state;$("aPrice").value=r.price;$("aUnit").value=r.unit||"";$("aNote").value=r.note||"";scrollTo(0,0)};
+  x.onclick=async()=>{if(pend!==r.id){pend=r.id;return toast(t("conf"))}pend=null;try{await api("DELETE","/api/prices/"+encodeURIComponent(r.id));toast("✓");load()}catch(er){err(er)}};
+  w.append(e," ",x);p.appendChild(w);d.append(a,p);P.appendChild(d)});
+ const Q=$("qlist");Q.innerHTML="";
+ if(!qs.length)Q.textContent=t("noQ");
+ qs.forEach(q=>{const d=el("div","item"),a=el("div");a.append(el("b","",q.name||"—"),el("div","mut",q.phone||""),el("div","",q.text),el("div","mut",new Date(q.ts).toLocaleString()));
+  const x=el("button","red",t("del"));x.onclick=async()=>{try{await api("DELETE","/api/queries/"+encodeURIComponent(q.id));load()}catch(er){err(er)}};d.append(a,x);Q.appendChild(d)});
+}
+initPage(draw);
+const clr=()=>["aId","aState","aPrice","aNote"].forEach(i=>$(i).value="");
+$("clear").onclick=clr;
+$("save").onclick=async()=>{const state=$("aState").value.trim(),price=parseFloat($("aPrice").value);if(!state||isNaN(price))return toast(t("need"));
+ try{await api("PUT","/api/prices/"+($("aId").value||"p"+Date.now()),{state,price,unit:$("aUnit").value.trim(),note:$("aNote").value.trim()});clr();toast(t("saved"));await load()}catch(e){err(e)}};
+$("out").onclick=()=>{sessionStorage.removeItem("tk");location.href="index.html"};
+load();setInterval(load,15000);
+</script></body></html>
